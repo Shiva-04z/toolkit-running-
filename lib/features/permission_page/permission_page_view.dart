@@ -2,6 +2,8 @@ import 'package:current_app_detector/current_app_detector.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:toolkit/features/home_page/home_page_binidings.dart';
+import 'package:toolkit/features/home_page/home_page_view.dart';
 import 'package:toolkit/features/permission_page/permission_page_controller.dart';
 import 'package:iconsax/iconsax.dart';
 
@@ -176,7 +178,7 @@ class PermissionPageView extends GetView<PermissionPageController> {
                         padding: const EdgeInsets.symmetric(horizontal: 24),
                       ),
                       onPressed: () {
-                        CurrentAppDetector.goHome();
+                        Get.to(HomePageView(),binding: HomePageBindings());
                       },
                       child: Row(
                         mainAxisSize: MainAxisSize.min,

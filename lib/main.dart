@@ -1,8 +1,11 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:get/get_navigation/src/root/get_material_app.dart';
 import 'package:toolkit/features/permission_page/permission_page_bindings.dart';
 import 'package:toolkit/features/permission_page/permission_page_view.dart';
-import 'package:toolkit/services/database_service.dart';
+import 'package:toolkit/services/flutter_background_service.dart';
+
 
 import 'core/overlaywidget.dart';
 
@@ -49,9 +52,11 @@ class MyApp extends StatelessWidget {
 
 @pragma("vm:entry-point")
 void overlayMain() async {
+
   debugPrint("Starting Alerting Window Isolate!");
   WidgetsFlutterBinding.ensureInitialized();
-
+  DartPluginRegistrant.ensureInitialized();
+    // await startMonitoringService();
   runApp(MaterialApp(
       debugShowCheckedModeBanner: false,
       home: OverlayWidget()

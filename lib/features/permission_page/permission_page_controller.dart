@@ -1,11 +1,9 @@
 import 'dart:convert';
 import 'dart:ui';
-
 import 'package:current_app_detector/current_app_detector.dart';
 import 'package:device_policy_manager/device_policy_manager.dart';
 import 'package:disable_battery_optimization/disable_battery_optimization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_accessibility_service/flutter_accessibility_service.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -46,7 +44,7 @@ class PermissionPageController extends GetxController {
         {
           try {
             final bool isPermission =
-                await FlutterAccessibilityService.isAccessibilityPermissionEnabled();
+                await CurrentAppDetector.checkAccessibilityPermission();
             return isPermission;
           } catch (e) {
             return false;
@@ -181,9 +179,7 @@ class PermissionPageController extends GetxController {
       {
         await startService();
 
-        Get.snackbar("Service Running", "Automatically closing App",backgroundColor: Colors.green.shade700, colorText: Colors.white,duration: Duration(seconds: 2),snackStyle: SnackStyle.FLOATING);
-        await Future.delayed(Duration(seconds: 2));
-        CurrentAppDetector.goHome();
+        Get.snackbar("Service Running","",backgroundColor: Colors.green.shade700, colorText: Colors.white,duration: Duration(seconds: 2),snackStyle: SnackStyle.FLOATING);
       }
     else
       {
@@ -211,7 +207,7 @@ class PermissionPageController extends GetxController {
           try {
             isAccessibilityGranted.value = await checkForPermission(title);
             if (!isAccessibilityGranted.value) {
-              await FlutterAccessibilityService.requestAccessibilityPermission();
+              await CurrentAppDetector.getAccessibilityPermission();
             }
             isAccessibilityGranted.value = await checkForPermission(title);
             checkFinalStatus();
