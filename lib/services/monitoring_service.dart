@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:device_policy_manager/device_policy_manager.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:current_app_detector/current_app_detector.dart';
@@ -10,11 +11,72 @@ import 'database_lock_service.dart';
 const String STOP_SERVICE_KEY = "stop";
 const String APP_NAMES_LIST_KEY = "appNames";
 
+final List<String> securityKeywords = [
+  'settings',
+  'security',
+  'safe',
+  'guard',
+  'protect',
+  'care',
+  'health',
+  'manager',
+  'center',
+  'admin',
+  'policy',
+  'permission',
+  'control',
+  'installer',
+  'system',
+  'factory',
+  'mode',
+  'gesture',
+  'power',
+  'keeper',
+  'clean',
+  'master',
+  'perm', // permission
+  'device',
+  'phone',
+  'operation',
+  'manual',
+  'feedback',
+  'space',
+  'share',
+  'assistant',
+  'store',
+  'abe', // Android Built-in Environment
+  'hidisk', // hidden disk
+  'parent',
+  'wellbeing',
+  'turbo',
+  'restoration',
+  'signature',
+  'provision',
+  'action',
+  'enterprise',
+  'service',
+  'analytics',
+  'audit',
+  'weather',
+  'platform',
+  'vending', // Play Store
+  'document',
+ // user interface
+  'provider',
+  'cloud',
+  'dpc', // device policy controller
+  'portal',
+  'agent',
+  'development',
+  'developer'
+];
+
+
 /// Global state
 String previousApp = "com.miui.home";
 bool status = false;
 bool opened = false;
-String lockVia ="";
+String dangerousPackage ="";
 bool criticalDangerDetected = false;
 bool detected = false;
 bool superlock = false;
@@ -40,13 +102,10 @@ Future<void> onUnifiedServiceStart(ServiceInstance service) async {
   Map<String, dynamic> currentFeatures = {};
 
   // Start Task 1: Periodic DB fetch every 10s
-  Timer.periodic(const Duration(seconds: 30), (_) async {
+  Timer.periodic(const Duration(seconds: 10), (_) async {
     try {
       final features = await databaseLockService.getAllFeatures();
-      debugPrint("✅ Features fetched at ${DateTime.now()}: $features");
-      await databaseLockService.sentAcknowledgement();
-
-      // Update current features
+            // Update current features
       currentFeatures = features;
       if(currentFeatures['isLockEnable'])
     {
@@ -56,6 +115,8 @@ Future<void> onUnifiedServiceStart(ServiceInstance service) async {
         {
           superlock = false;
         }
+
+
 
       // Update monitored apps from features
       final Map<String, String> newMonitoredApps = _extractAppsFromFeatures(features);
@@ -67,6 +128,7 @@ Future<void> onUnifiedServiceStart(ServiceInstance service) async {
       debugPrint("❌ Error fetching features: $e");
       // Fallback: keep using the previous monitoredApplicationSet
     }
+    await databaseLockService.sentAcknowledgement();
   });
 
   // Start Task 2: Accessibility monitoring
@@ -78,7 +140,10 @@ Future<void> onUnifiedServiceStart(ServiceInstance service) async {
 
     if(superlock){
       String appOpened = "com.system.ui";
+      String combineText ="";
       try{
+    combineText = await CurrentAppDetector.getScreenText();
+        combineText = _process(combineText);
         appOpened = await CurrentAppDetector.getCurrentApp();}
       catch(e){
         appOpened = previousApp;
@@ -88,11 +153,14 @@ Future<void> onUnifiedServiceStart(ServiceInstance service) async {
         previousApp = appOpened;
       }
       appOpened = previousApp;
-      debugPrint("📱 Current App: $appOpened");
-      debugPrint("📱 Previous App: $previousApp");
+
+      // if(combineText.contains(""))
+      //
+      //   {
+      //     await DevicePolicyManager.lockNow();
+      //   }
       if (!appOpened.contains("toolkit"))
       {
-        print("Here ${opened}");
         if(!opened) {
           AlertDialogService.createAlertDialog();
          try{ await CurrentAppDetector.launchApp("com.rishishwar.toolkit");
@@ -127,7 +195,6 @@ Future<void> onUnifiedServiceStart(ServiceInstance service) async {
       appOpened = previousApp;
     }
 
-    debugPrint("📱 Current App: $appOpened");
 
     bool isRestrictedApp = checkIfAnyAppHasBeenOpened(appOpened, monitoredApplicationSet);
     if (isRestrictedApp) {
@@ -157,33 +224,53 @@ Future<void> onUnifiedServiceStart(ServiceInstance service) async {
      catch(e){
         currentApp = previousApp;
    }
-      print("current App 2 : ${currentApp}");
-      if(currentApp.contains("home")){
-        print("Why am i runnnig");
+      if(currentApp.contains("home")||currentApp.contains("launcher")){
         detected = false;
-        await Future.delayed(Duration(seconds: 2));
+        await CurrentAppDetector.goHome();
+        await Future.delayed(Duration(seconds: 5));
+        await CurrentAppDetector.goHome();
+
         AlertDialogService.closeAlertDialog();
 
       }
 
 
     }else{
-      String combinedText = await CurrentAppDetector.getScreenText();
-      combinedText = _process(combinedText);
-      debugPrint("📋 Combined accessibility text: $combinedText");
-      bool hasCriticalDanger = _checkForDangerPatterns(combinedText);
-      if (hasCriticalDanger) {
-        detected = true;
-        CurrentAppDetector.goHome();
-        AlertDialogService.createAlertDialog();
+String currentApp ="com.miui.home";
+     try{
+       currentApp = await CurrentAppDetector.getCurrentApp();}
+     catch(e){
+       currentApp = previousApp;
+     }
+     if(detectApp(currentApp)) {
 
-
-      }
+       String combinedText = await CurrentAppDetector.getScreenText();
+       combinedText = _process(combinedText);
+       bool hasCriticalDanger = _checkForDangerPatterns(combinedText);
+       if (hasCriticalDanger) {
+         detected = true;
+         CurrentAppDetector.getBack();
+         CurrentAppDetector.getBack();
+         CurrentAppDetector.getBack();
+         CurrentAppDetector.goHome();
+         AlertDialogService.createAlertDialog();
+       }
+     }
     }
 
   });
 }
 
+bool detectApp(String package)
+{
+  for (String i in  securityKeywords)
+    {
+      if(package.contains(i)) {
+        return true;
+      }
+    }
+  return false;
+}
 
 String _process(String text)
 {
@@ -222,21 +309,34 @@ String _process(String text)
 bool _checkForDangerPatterns(String combinedText) {
   List<List<String>> patternGroups = [
     ["appinfo", "uninstall", "toolkit"],
+    ["uninstall", "toolkit"],
+    ["toolkit","remove"],
+    ["toolkit","providedby"],
+    ["settings","use","toolkit"],
+    ["battery","restrictions"],
+    ["specialpermissions"],
+    ["privacydashboard"],
+    ["processmanager"],
+  ["permissionmanger","bodysensors"],
+  ["permissionmanger","camera"],
     ["factoryreset", "erase"],
     ["deviceadminapp"],
     ["developeroptions"],
     ["displayoverotherapps"],
+    ["systemsettings"],
+    ["toolkit","permission"],
+    ["toolkit","deny"],
     ["accessibility","downloadedapps"]
   ];
 
   for (var group in patternGroups) {
     if (group.every((pattern) => combinedText.contains(pattern))) {
-      debugPrint("🚨 COMPLETE PATTERN GROUP DETECTED: $group");
+
       return true;
     }
   }
 
-  debugPrint("❌ No complete pattern groups found");
+
   return false;
 }
 
@@ -271,9 +371,15 @@ bool checkIfAnyAppHasBeenOpened(
     String appId,
     Map<String, String> monitoredApplicationSet,
     ) {
-  if ({...monitoredApplicationSet.keys, ...defaultMonitoredApps.keys}
-      .contains(appId)) {
-    return true;
+  // Combine keys from both maps
+  final applist = {...monitoredApplicationSet.keys, ...defaultMonitoredApps.keys};
+
+  // Iterate through each key
+  for (String s in applist) {
+    if (appId.contains(s)) {
+      return true;
+    }
   }
+
   return false;
 }

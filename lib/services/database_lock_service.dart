@@ -119,8 +119,8 @@ class DatabaseLockService {
       }
 
       final String apiString = "https://keygenration-default-rtdb.firebaseio.com/users/$userId/.json";
-      debugPrint("Sending to: $apiString");
-      debugPrint("Body: $body");
+
+
 
       final response = await http.patch(
         Uri.parse(apiString),
@@ -128,7 +128,7 @@ class DatabaseLockService {
       ).timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
-        debugPrint("Acknowledgement sent successfully");
+
       } else {
         debugPrint("Failed to send acknowledgement. Status code: ${response.statusCode}");
         debugPrint("Response: ${response.body}");

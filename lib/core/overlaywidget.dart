@@ -21,65 +21,76 @@ class OverlayWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
 
-    return Center(
-      child: Container(
-        height: screenHeight * 0.6, // 70% of screen height
-        width: MediaQuery.of(context).size.width * 0.85,
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.2),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-          Material(
-          type: MaterialType.transparency,
-          child: Column(
-            children: [
-              Column(
-                mainAxisAlignment:MainAxisAlignment.center ,
-                children: [
-                  // Lottie animation instead of icon
-                  Icon(Icons.dangerous_rounded, size: 64,color: Colors.red,),
-                  const SizedBox(height: 16),
-                  Text(
-                    "Restricted Action",
-                    style: GoogleFonts.poppins(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.blue[800],
-                    ),
-                    textAlign: TextAlign.center,
+    return Container(
+      height:MediaQuery.of(context).size.height ,
+      width: MediaQuery.of(context).size.width,
+      color: Colors.red,
+      child: Column(
+        children: [
+          SizedBox(height: 150,),
+          Center(
+            child: Container(
+
+              height: screenHeight * 0.8, // 70% of screen height
+              width: MediaQuery.of(context).size.width * 0.85,
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
                   ),
                 ],
               ),
-            ],
-          ),
-        ),
-            SizedBox(height: 20,),
-            Expanded(
-              child: Material(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                Material(
                 type: MaterialType.transparency,
-                child: Container(
-
-                  child: SingleChildScrollView(
-                    child: _buildDescription(),
-                  ),
+                child: Column(
+                  children: [
+                    Column(
+                      mainAxisAlignment:MainAxisAlignment.center ,
+                      children: [
+                        // Lottie animation instead of icon
+                        Icon(Icons.dangerous_rounded, size: 64,color: Colors.red,),
+                        const SizedBox(height: 16),
+                        Text(
+                          "Restricted Action",
+                          style: GoogleFonts.poppins(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.blue[800],
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
+                  SizedBox(height: 20,),
+                  Expanded(
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: Container(
+
+                        child: SingleChildScrollView(
+                          child: _buildDescription(),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 10,),
+                  // _buildActionButton(context),
+                ],
+              ),
             ),
-            SizedBox(height: 10,),
-            // _buildActionButton(context),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
